@@ -1,0 +1,17 @@
+**/node_modules
+**/.next
+**/out
+.git
+.gitignore
+**/.env
+**/.env.*
+**/data/*.db
+**/data/*.db-*
+**/prisma/*.db
+**/prisma/*.db-*
+**/coverage
+**/playwright-report
+**/test-results
+*.log
+.DS_Store
+Thumbs.db

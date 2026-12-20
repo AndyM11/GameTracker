@@ -1,0 +1,41 @@
+{
+  "name": "Game Tracker Dev (Next.js + Prisma + Jest + Playwright)",
+  "dockerComposeFile": "../docker/docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [3000, 5555],
+  "portsAttributes": {
+    "3000": {
+      "label": "Next.js Dev Server"
+    },
+    "5555": {
+      "label": "Prisma Studio"
+    }
+  },
+  "postCreateCommand": "if [ -f app/package.json ]; then cd app && npm install; else echo 'DevContainer listo. Sin app/package.json aun.'; fi",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Prisma.prisma",
+        "bradlc.vscode-tailwindcss",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "Orta.vscode-jest",
+        "ms-playwright.playwright",
+        "burkeholland.simple-react-snippets",
+        "google.google-antigravity",
+        "ms-ceintl.vscode-language-pack-es",
+        "ms-vscode.vscode-typescript-next",
+        "typescriptteam.native-preview"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "[prisma]": {
+          "editor.defaultFormatter": "Prisma.prisma"
+        }
+      }
+    }
+  }
+}

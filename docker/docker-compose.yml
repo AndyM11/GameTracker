@@ -1,0 +1,29 @@
+name: game-tracker
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    shm_size: "1gb"
+    ports:
+      - "3000:3000"
+      - "5555:5555"
+    volumes:
+      - ..:/workspace
+      - node_modules:/workspace/app/node_modules
+      - playwright_browsers:/ms-playwright
+    environment:
+      - NODE_ENV=development
+      - HOSTNAME=0.0.0.0
+      - PORT=3000
+      - WATCHPACK_POLLING=true
+      - NEXT_TELEMETRY_DISABLED=1
+      - DATABASE_URL=file:/workspace/app/data/dev.db
+      - PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+    stdin_open: true
+    tty: true
+
+volumes:
+  node_modules:
+  playwright_browsers:
