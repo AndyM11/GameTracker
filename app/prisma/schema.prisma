@@ -6,3 +6,48 @@ datasource db {
   provider = "sqlite"
   url      = env("DATABASE_URL")
 }
+
+// Core game record; platform defaults to PC so consoles can be added later without schema changes.
+model Game {
+  id                   String        @id @default(cuid())
+  title                String
+  slug                 String        @unique
+  igdbId               Int?          @unique
+  steamAppId           Int?          @unique
+  platform             String        @default("PC")
+  store                String        @default("STEAM")
+  status               String        @default("BACKLOG")
+  hoursPlayed          Float         @default(0)
+  startedAt            DateTime?
+  finishedAt           DateTime?
+  lastPlayedAt         DateTime?
+  coverUrl             String?
+  bannerUrl            String?
+  screenshotsJson      String        @default("[]")
+  videosJson           String        @default("[]")
+  achievementsUnlocked Int           @default(0)
+  achievementsTotal    Int           @default(0)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  achievements         Achievement[]
+
+  @@index([store])
+  @@index([status])
+}
+
+// Individual achievement entry supporting Steam color/grayscale icons.
+model Achievement {
+  id          String    @id @default(cuid())
+  gameId      String
+  apiName     String
+  name        String
+  description String?
+  iconUrl     String?
+  iconGrayUrl String?
+  unlocked    Boolean   @default(false)
+  unlockedAt  DateTime?
+  game        Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, apiName])
+  @@index([gameId])
+}
