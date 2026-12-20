@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { GameHero } from "@/components/presentational/GameHero";
 
 describe("GameHero", () => {
@@ -7,7 +7,7 @@ describe("GameHero", () => {
     title: "Elden Ring",
     platform: "PC",
     store: "STEAM",
-    status: "PLAYING",
+    status: "PERFECT",
     steamAppId: 1245620,
     hoursPlayed: 1312.8,
     lastPlayedAt: "2026-12-20T00:00:00.000Z",
@@ -17,30 +17,23 @@ describe("GameHero", () => {
     achievementsTotal: 42,
   };
 
-  it("displays read-only hours and achievements without editable inputs or manual sync button", () => {
-    const onStatusChange = jest.fn();
-
+  it("displays read-only status, hours, and achievements without editable controls or sync button", () => {
     render(
       <GameHero
         game={baseGame}
         syncingDetails
-        savingMeta={false}
         feedbackMessage={null}
-        onStatusChange={onStatusChange}
       />,
     );
 
+    expect(screen.getByText("100%")).toBeInTheDocument();
     expect(screen.getByText("1312.8 h")).toBeInTheDocument();
     expect(screen.getByText("42 / 42")).toBeInTheDocument();
     expect(screen.getByText("Sincronizando con Steam...")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Sincronizar/i }),
     ).not.toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText("Estado"), {
-      target: { value: "PERFECT" },
-    });
-    expect(onStatusChange).toHaveBeenCalledWith("PERFECT");
   });
 });

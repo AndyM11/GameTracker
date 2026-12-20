@@ -13,7 +13,6 @@ import {
 import {
   calculateAchievementPercent,
   formatHours,
-  GAME_STATUSES,
 } from "@/lib/domain/game";
 import { getStatusMeta, getStoreMeta } from "@/lib/domain/store-meta";
 import { cn } from "@/lib/cn";
@@ -36,9 +35,7 @@ export interface GameHeroData {
 export interface GameHeroProps {
   game: GameHeroData;
   syncingDetails: boolean;
-  savingMeta: boolean;
   feedbackMessage: string | null;
-  onStatusChange: (status: string) => void;
 }
 
 function formatLastPlayed(isoDate: string | null): string | null {
@@ -52,13 +49,11 @@ function formatLastPlayed(isoDate: string | null): string | null {
   });
 }
 
-// Pure presentational atmospheric hero header with read-only hours and auto-sync status.
+// Pure presentational atmospheric hero header with read-only status, hours, and achievements.
 export function GameHero({
   game,
   syncingDetails,
-  savingMeta,
   feedbackMessage,
-  onStatusChange,
 }: GameHeroProps) {
   const [coverError, setCoverError] = useState(false);
 
@@ -67,6 +62,7 @@ export function GameHero({
   }, [game.coverUrl]);
 
   const storeMeta = getStoreMeta(game.store);
+  const statusMeta = getStatusMeta(game.status);
   const lastPlayedLabel = formatLastPlayed(game.lastPlayedAt);
   const hasAchievements = game.achievementsTotal > 0;
   const percent = calculateAchievementPercent(
@@ -157,25 +153,17 @@ export function GameHero({
 
             <div className="flex flex-wrap items-center gap-6 rounded-xl border border-t-white/10 border-white/[0.08] bg-[#12161e]/70 p-4 backdrop-blur-xl">
               <div className="flex flex-col gap-1">
-                <label
-                  htmlFor="game-status-select"
-                  className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500"
-                >
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                   Estado
-                </label>
-                <select
-                  id="game-status-select"
-                  value={game.status}
-                  disabled={savingMeta}
-                  onChange={(event) => onStatusChange(event.target.value)}
-                  className="rounded-lg border border-white/10 bg-[#181d28] px-3 py-1.5 text-xs font-medium text-white outline-none focus:border-[#66C0F4]/50 disabled:opacity-60"
+                </span>
+                <span
+                  className={cn(
+                    "inline-flex w-fit rounded-md border px-2.5 py-1 text-xs font-medium",
+                    statusMeta.pillClass,
+                  )}
                 >
-                  {GAME_STATUSES.map((statusId) => (
-                    <option key={statusId} value={statusId}>
-                      {getStatusMeta(statusId).label}
-                    </option>
-                  ))}
-                </select>
+                  {statusMeta.label}
+                </span>
               </div>
 
               <div className="flex flex-col gap-1">

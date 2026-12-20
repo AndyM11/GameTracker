@@ -20,12 +20,11 @@ export interface GameDetailContainerProps {
   gameId: string;
 }
 
-// Smart container managing game detail fetch, status edits, and automatic Steam details sync on entry.
+// Smart container managing game detail fetch and automatic Steam details sync on entry.
 export function GameDetailContainer({ gameId }: GameDetailContainerProps) {
   const [game, setGame] = useState<GameDetailPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [savingMeta, setSavingMeta] = useState(false);
   const [syncingDetails, setSyncingDetails] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -108,34 +107,6 @@ export function GameDetailContainer({ gameId }: GameDetailContainerProps) {
     };
   }, [fetchGameData]);
 
-  const handleStatusChange = useCallback(
-    async (status: string) => {
-      if (!game) return;
-      setSavingMeta(true);
-      setFeedbackMessage(null);
-      try {
-        const response = await fetch(`/api/games/${game.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status }),
-        });
-        if (!response.ok) {
-          throw new Error("No se pudieron guardar los cambios.");
-        }
-        const updated = (await response.json()) as Partial<GameHeroData>;
-        setGame((prev) => (prev ? { ...prev, ...updated } : prev));
-        setFeedbackMessage("Estado guardado.");
-      } catch (err) {
-        setFeedbackMessage(
-          err instanceof Error ? err.message : "Error guardando cambios.",
-        );
-      } finally {
-        setSavingMeta(false);
-      }
-    },
-    [game],
-  );
-
   const handleToggleAchievement = useCallback(
     async (achievementId: string, unlocked: boolean) => {
       setTogglingId(achievementId);
@@ -207,9 +178,7 @@ export function GameDetailContainer({ gameId }: GameDetailContainerProps) {
       <GameHero
         game={game}
         syncingDetails={syncingDetails}
-        savingMeta={savingMeta}
         feedbackMessage={feedbackMessage}
-        onStatusChange={(status) => void handleStatusChange(status)}
       />
 
       <div className="mx-auto mt-8 max-w-6xl space-y-6 px-6">
