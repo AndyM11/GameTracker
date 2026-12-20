@@ -27,34 +27,41 @@ export function LibraryContainer() {
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const hasAutoSyncedRef = useRef(false);
+  const hasLoadedOnceRef = useRef(false);
 
-  const loadGames = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const params = new URLSearchParams();
-      if (selectedStore !== "ALL") params.set("store", selectedStore);
-      if (selectedStatus !== "ALL") params.set("status", selectedStatus);
-      if (search.trim().length > 0) params.set("search", search.trim());
-      params.set("sort", sort);
-
-      const response = await fetch(`/api/games?${params.toString()}`);
-      if (!response.ok) {
-        throw new Error("No se pudo cargar la biblioteca.");
+  const loadGames = useCallback(
+    async (options?: { silent?: boolean }) => {
+      if (!options?.silent && !hasLoadedOnceRef.current) {
+        setLoading(true);
       }
+      setError(null);
+      try {
+        const params = new URLSearchParams();
+        if (selectedStore !== "ALL") params.set("store", selectedStore);
+        if (selectedStatus !== "ALL") params.set("status", selectedStatus);
+        if (search.trim().length > 0) params.set("search", search.trim());
+        params.set("sort", sort);
 
-      const data = (await response.json()) as GamesApiResponse;
-      setGames(data.games ?? []);
-      setStoreCounts(data.storeCounts ?? {});
-      setTotalCount(data.totalCount ?? 0);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error cargando la biblioteca.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedStore, selectedStatus, search, sort]);
+        const response = await fetch(`/api/games?${params.toString()}`);
+        if (!response.ok) {
+          throw new Error("No se pudo cargar la biblioteca.");
+        }
+
+        const data = (await response.json()) as GamesApiResponse;
+        setGames(data.games ?? []);
+        setStoreCounts(data.storeCounts ?? {});
+        setTotalCount(data.totalCount ?? 0);
+        hasLoadedOnceRef.current = true;
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Error cargando la biblioteca.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [selectedStore, selectedStatus, search, sort],
+  );
 
   useEffect(() => {
     void loadGames();
@@ -81,7 +88,7 @@ export function LibraryContainer() {
           setSyncMessage(
             `Steam actualizado · ${payload.syncedCount ?? 0} juegos`,
           );
-          await loadGames();
+          await loadGames({ silent: true });
         }
       } catch (err) {
         if (!cancelled) {
