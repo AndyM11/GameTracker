@@ -72,4 +72,19 @@ describe("AchievementsSection", () => {
     expect(screen.queryByText("First Escape")).not.toBeInTheDocument();
     expect(screen.getByText("True Ending")).toBeInTheDocument();
   });
+
+  it("falls back to the Award icon when an achievement image fails to load", () => {
+    render(
+      <AchievementsSection
+        achievements={sampleAchievements}
+        onToggleAchievement={jest.fn()}
+      />,
+    );
+
+    const lockedImg = screen.getByAltText("True Ending");
+    fireEvent.error(lockedImg);
+
+    expect(screen.queryByAltText("True Ending")).not.toBeInTheDocument();
+    expect(screen.getByText("True Ending")).toBeInTheDocument();
+  });
 });

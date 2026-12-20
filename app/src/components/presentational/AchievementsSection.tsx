@@ -42,6 +42,9 @@ export function AchievementsSection({
   togglingId = null,
 }: AchievementsSectionProps) {
   const [filter, setFilter] = useState<AchievementFilter>("ALL");
+  const [failedIconIds, setFailedIconIds] = useState<Record<string, boolean>>(
+    {},
+  );
 
   if (achievements.length === 0) {
     return null;
@@ -127,6 +130,8 @@ export function AchievementsSection({
             : null;
           const isToggling = togglingId === achievement.id;
 
+          const showIcon = Boolean(iconSrc) && !failedIconIds[achievement.id];
+
           return (
             <button
               key={achievement.id}
@@ -152,12 +157,18 @@ export function AchievementsSection({
                     : "border-white/[0.06]",
                 )}
               >
-                {iconSrc ? (
+                {showIcon ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={iconSrc}
+                    src={iconSrc ?? ""}
                     alt={achievement.name}
                     loading="lazy"
+                    onError={() =>
+                      setFailedIconIds((prev) => ({
+                        ...prev,
+                        [achievement.id]: true,
+                      }))
+                    }
                     className={cn(
                       "h-full w-full object-cover",
                       useCssGrayscale && "grayscale",
