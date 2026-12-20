@@ -3,9 +3,11 @@ import { createGameSlug } from "@/lib/domain/game";
 import {
   getSteamGameAchievements,
   getSteamOwnedGames,
+  getSteamStoreAssets,
   getSteamStoreMedia,
   type SteamAchievementItem,
   type SteamOwnedGame,
+  type SteamResolvedAssets,
   type SteamStoreMedia,
 } from "@/lib/steam";
 
@@ -52,6 +54,9 @@ export interface SteamGameDetailsSyncDeps {
     appId: number,
   ) => Promise<SteamAchievementItem[]>;
   fetchStoreMedia?: (appId: number) => Promise<SteamStoreMedia>;
+  fetchStoreAssets?: (
+    appIds: number[],
+  ) => Promise<Map<number, SteamResolvedAssets>>;
 }
 
 // Sync the user's Steam library into SQLite without overwriting user-managed status/dates.
@@ -134,11 +139,14 @@ export async function syncSteamGameDetails(
 
   const fetchAchievements = deps.fetchAchievements ?? getSteamGameAchievements;
   const fetchStoreMedia = deps.fetchStoreMedia ?? getSteamStoreMedia;
+  const fetchStoreAssets = deps.fetchStoreAssets ?? getSteamStoreAssets;
 
-  const [achievements, media] = await Promise.all([
+  const [achievements, media, assetsMap] = await Promise.all([
     fetchAchievements(credentials.apiKey, credentials.steamId, game.steamAppId),
     fetchStoreMedia(game.steamAppId),
+    fetchStoreAssets([game.steamAppId]),
   ]);
+  const resolvedAssets = assetsMap.get(game.steamAppId);
 
   for (const achievement of achievements) {
     await db.achievement.upsert({
@@ -181,6 +189,10 @@ export async function syncSteamGameDetails(
       videosJson: JSON.stringify(media.videos),
       achievementsTotal,
       achievementsUnlocked,
+      ...(resolvedAssets?.coverUrl ? { coverUrl: resolvedAssets.coverUrl } : {}),
+      ...(resolvedAssets?.bannerUrl
+        ? { bannerUrl: resolvedAssets.bannerUrl }
+        : {}),
       ...(isPerfect ? { status: "PERFECT" } : {}),
     },
   });

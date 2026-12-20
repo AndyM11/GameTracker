@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Clock, Gamepad2, Trophy } from "lucide-react";
 import {
@@ -21,6 +21,10 @@ export interface GameCardProps {
 // Pure presentational 2:3 vertical game cover card inspired by Steam / GOG Galaxy.
 export function GameCard({ game }: GameCardProps) {
   const [imageError, setImageError] = useState(false);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [game.coverUrl]);
   const storeMeta = getStoreMeta(game.store);
   const statusMeta = getStatusMeta(game.status);
   const hasAchievements = game.achievementsTotal > 0;

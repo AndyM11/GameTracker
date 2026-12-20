@@ -142,9 +142,22 @@ describe("steam-sync service", () => {
         ],
       });
 
+      const fetchStoreAssets = jest.fn().mockResolvedValue(
+        new Map([
+          [
+            1145360,
+            {
+              coverUrl: "https://cdn/hashed-cover.jpg",
+              bannerUrl: "https://cdn/hashed-banner.jpg",
+            },
+          ],
+        ]),
+      );
+
       const result = await syncSteamGameDetails(db, "game-1", credentials, {
         fetchAchievements,
         fetchStoreMedia,
+        fetchStoreAssets,
       });
 
       expect(result).toEqual({
@@ -168,6 +181,8 @@ describe("steam-sync service", () => {
           ]),
           achievementsTotal: 1,
           achievementsUnlocked: 1,
+          coverUrl: "https://cdn/hashed-cover.jpg",
+          bannerUrl: "https://cdn/hashed-banner.jpg",
           status: "PERFECT",
         },
       });

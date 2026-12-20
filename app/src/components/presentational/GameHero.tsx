@@ -72,6 +72,10 @@ export function GameHero({
     setHoursInput(String(game.hoursPlayed));
   }, [game.hoursPlayed]);
 
+  useEffect(() => {
+    setCoverError(false);
+  }, [game.coverUrl]);
+
   const storeMeta = getStoreMeta(game.store);
   const lastPlayedLabel = formatLastPlayed(game.lastPlayedAt);
   const hasAchievements = game.achievementsTotal > 0;
