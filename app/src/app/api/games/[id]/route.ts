@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { extractGameThemePalette } from "@/lib/color-palette";
 import { GAME_STATUSES, PC_STORES } from "@/lib/domain/game";
 import {
   GameServiceError,
@@ -24,7 +25,10 @@ export async function GET(
   try {
     const { id } = await context.params;
     const game = await getGameById(prisma, id);
-    return NextResponse.json(game);
+    const themePalette = await extractGameThemePalette(
+      game.coverUrl ?? game.bannerUrl,
+    );
+    return NextResponse.json({ ...game, themePalette });
   } catch (error) {
     if (error instanceof GameServiceError) {
       return NextResponse.json(
