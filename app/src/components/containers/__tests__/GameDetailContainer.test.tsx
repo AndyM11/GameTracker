@@ -45,6 +45,14 @@ describe("GameDetailContainer", () => {
             achievementsTotal: 1,
             screenshots: [],
             videos: [],
+            themePalette: {
+              accent: "#ef8a62",
+              accentSoft: "rgba(239, 138, 98, 0.16)",
+              bgPrimary: "#1b1210",
+              surfaceBg: "rgba(38, 25, 22, 0.72)",
+              border: "rgba(239, 138, 98, 0.22)",
+              glow: "rgba(239, 138, 98, 0.26)",
+            },
             achievements: [
               {
                 id: "a1",
@@ -83,5 +91,9 @@ describe("GameDetailContainer", () => {
     expect(screen.getByText("Master").closest("[data-achievement-card]")?.tagName).toBe(
       "DIV",
     );
+    const main = screen.getByRole("main");
+    expect(main).toHaveAttribute("data-game-theme", "dynamic");
+    expect(main.style.getPropertyValue("--game-bg")).toBe("#1b1210");
+    expect(main.style.getPropertyValue("--game-accent")).toBe("#ef8a62");
   });
 });

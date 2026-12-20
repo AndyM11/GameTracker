@@ -83,11 +83,19 @@ export function GameHero({
         />
       ) : null}
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0d12] via-[#0b0d12]/80 to-[#0b0d12]/50"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(to top, var(--game-bg, #0b0d12) 0%, color-mix(in srgb, var(--game-bg, #0b0d12) 78%, transparent) 55%, color-mix(in srgb, var(--game-bg, #0b0d12) 45%, transparent) 100%)",
+        }}
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b0d12]/90 via-transparent to-[#0b0d12]/70"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(to right, color-mix(in srgb, var(--game-bg, #0b0d12) 88%, transparent) 0%, transparent 55%, color-mix(in srgb, var(--game-bg, #0b0d12) 65%, transparent) 100%)",
+        }}
         aria-hidden="true"
       />
 
@@ -151,7 +159,13 @@ export function GameHero({
               {game.title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-6 rounded-xl border border-t-white/10 border-white/[0.08] bg-[#12161e]/70 p-4 backdrop-blur-xl">
+            <div
+              className="flex flex-wrap items-center gap-6 rounded-xl border p-4 backdrop-blur-xl"
+              style={{
+                backgroundColor: "var(--game-surface, rgba(18, 22, 30, 0.72))",
+                borderColor: "var(--game-border, rgba(255, 255, 255, 0.08))",
+              }}
+            >
               <div className="flex flex-col gap-1">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                   Estado

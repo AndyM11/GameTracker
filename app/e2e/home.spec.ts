@@ -21,6 +21,14 @@ const mockGameDetail = {
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Crect width='640' height='360' fill='%23182230'/%3E%3C/svg%3E",
   ],
   videos: [],
+  themePalette: {
+    accent: "#ef8a62",
+    accentSoft: "rgba(239, 138, 98, 0.16)",
+    bgPrimary: "#1b1210",
+    surfaceBg: "rgba(38, 25, 22, 0.72)",
+    border: "rgba(239, 138, 98, 0.22)",
+    glow: "rgba(239, 138, 98, 0.26)",
+  },
   achievements: [
     {
       id: "ach-1",
@@ -98,6 +106,9 @@ test("auto-syncs library, filters by Steam, shows read-only hours and achievemen
   await page.goto("/");
 
   await expect(page.getByText("Todas (PC)")).toBeVisible();
+  const card = page.getByRole("link", { name: /Hades/i });
+  await expect(card).toBeVisible();
+  await card.hover();
   await expect(page.getByRole("heading", { name: "Hades" })).toBeVisible();
   await expect(page.getByText("24.5 h")).toBeVisible();
   await expect(page.getByText("1/2")).toBeVisible();
@@ -109,6 +120,7 @@ test("auto-syncs library, filters by Steam, shows read-only hours and achievemen
   await page.getByRole("link", { name: /Hades/i }).click();
 
   await expect(page).toHaveURL(/\/games\/game-hades$/);
+  await expect(page.locator('main[data-game-theme="dynamic"]')).toBeVisible();
   await expect(page.getByRole("heading", { name: "Hades" })).toBeVisible();
   await expect(page.getByText("24.5 h")).toBeVisible();
   await expect(page.locator('input[type="number"]')).toHaveCount(0);

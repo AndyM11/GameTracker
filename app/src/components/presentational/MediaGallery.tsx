@@ -44,9 +44,19 @@ export function MediaGallery({
   };
 
   return (
-    <section className="rounded-2xl border border-t-white/10 border-white/[0.06] bg-[#12161e]/65 p-6 backdrop-blur-xl">
+    <section
+      className="rounded-2xl border p-6 backdrop-blur-xl"
+      style={{
+        backgroundColor: "var(--game-surface, rgba(18, 22, 30, 0.72))",
+        borderColor: "var(--game-border, rgba(255, 255, 255, 0.08))",
+      }}
+    >
       <div className="mb-4 flex items-center gap-2">
-        <ImageIcon className="h-4 w-4 text-[#66C0F4]" aria-hidden="true" />
+        <ImageIcon
+          className="h-4 w-4"
+          style={{ color: "var(--game-accent, #66c0f4)" }}
+          aria-hidden="true"
+        />
         <h2 className="text-base font-semibold text-white">Galería oficial</h2>
         <span className="font-mono text-xs text-zinc-500">
           {screenshots.length + videos.length}

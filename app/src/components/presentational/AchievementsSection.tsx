@@ -63,15 +63,23 @@ export function AchievementsSection({
   });
 
   return (
-    <section className="rounded-2xl border border-t-white/10 border-white/[0.06] bg-[#12161e]/65 p-6 backdrop-blur-xl">
+    <section
+      className="rounded-2xl border p-6 backdrop-blur-xl"
+      style={{
+        backgroundColor: "var(--game-surface, rgba(18, 22, 30, 0.72))",
+        borderColor: "var(--game-border, rgba(255, 255, 255, 0.08))",
+      }}
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Trophy
-              className={cn(
-                "h-4 w-4",
-                percent === 100 ? "text-amber-400" : "text-[#66C0F4]",
-              )}
+              className={cn("h-4 w-4", percent === 100 && "text-amber-400")}
+              style={
+                percent === 100
+                  ? undefined
+                  : { color: "var(--game-accent, #66c0f4)" }
+              }
               aria-hidden="true"
             />
             <h2 className="text-base font-semibold text-white">Logros</h2>
@@ -88,9 +96,14 @@ export function AchievementsSection({
             <div
               className={cn(
                 "h-full rounded-full transition-all",
-                percent === 100 ? "bg-amber-400" : "bg-[#66C0F4]",
+                percent === 100 && "bg-amber-400",
               )}
-              style={{ width: `${percent}%` }}
+              style={{
+                width: `${percent}%`,
+                ...(percent === 100
+                  ? {}
+                  : { backgroundColor: "var(--game-accent, #66c0f4)" }),
+              }}
             />
           </div>
         </div>

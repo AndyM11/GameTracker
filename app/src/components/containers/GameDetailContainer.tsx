@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { GameHero, type GameHeroData } from "@/components/presentational/GameHero";
 import { MediaGallery } from "@/components/presentational/MediaGallery";
@@ -8,12 +8,17 @@ import {
   AchievementsSection,
   type AchievementViewItem,
 } from "@/components/presentational/AchievementsSection";
+import {
+  DEFAULT_GAME_PALETTE,
+  type GameThemePalette,
+} from "@/lib/domain/theme";
 import type { OfficialVideo } from "@/lib/domain/game";
 
 interface GameDetailPayload extends GameHeroData {
   screenshots: string[];
   videos: OfficialVideo[];
   achievements: AchievementViewItem[];
+  themePalette?: GameThemePalette;
 }
 
 export interface GameDetailContainerProps {
@@ -173,8 +178,24 @@ export function GameDetailContainer({ gameId }: GameDetailContainerProps) {
     );
   }
 
+  const palette = game.themePalette ?? DEFAULT_GAME_PALETTE;
+  const themeStyle = {
+    "--game-bg": palette.bgPrimary,
+    "--game-surface": palette.surfaceBg,
+    "--game-accent": palette.accent,
+    "--game-accent-soft": palette.accentSoft,
+    "--game-border": palette.border,
+    "--game-glow": palette.glow,
+    backgroundColor: palette.bgPrimary,
+    backgroundImage: `radial-gradient(ellipse 80% 55% at 50% 0%, ${palette.glow}, transparent 70%)`,
+  } as CSSProperties;
+
   return (
-    <main className="min-h-screen pb-16">
+    <main
+      data-game-theme="dynamic"
+      style={themeStyle}
+      className="min-h-screen pb-16 transition-colors duration-500"
+    >
       <GameHero
         game={game}
         syncingDetails={syncingDetails}
