@@ -37,6 +37,9 @@ describe("GameHero", () => {
       screen.queryByRole("button", { name: /Sincronizar/i }),
     ).not.toBeInTheDocument();
 
+    const backLink = screen.getByRole("link", { name: /Volver a biblioteca/i });
+    expect(backLink).toHaveClass("w-fit", "self-start");
+
     const banner = document.querySelector("[data-hero-banner]");
     expect(banner).toBeInTheDocument();
     expect(banner).not.toHaveClass("blur-sm");

@@ -103,7 +103,7 @@ export function GameHero({
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-6 pb-8 pt-6">
         <Link
           href="/"
-          className="mb-6 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#12161e]/70 px-3 py-1.5 text-xs font-medium text-zinc-300 backdrop-blur-md transition hover:border-white/20 hover:text-white"
+          className="mb-6 inline-flex w-fit self-start items-center gap-1.5 rounded-lg border border-white/10 bg-[#12161e]/70 px-3 py-1.5 text-xs font-medium text-zinc-300 backdrop-blur-md transition hover:border-white/20 hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Volver a biblioteca
