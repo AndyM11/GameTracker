@@ -6,16 +6,10 @@ export interface GameGridProps {
   games: LibraryGameSummary[];
   loading: boolean;
   syncing: boolean;
-  onSyncSteam: () => void;
 }
 
 // Pure presentational grid displaying game cards, loading skeletons, or an empty state.
-export function GameGrid({
-  games,
-  loading,
-  syncing,
-  onSyncSteam,
-}: GameGridProps) {
+export function GameGrid({ games, loading, syncing }: GameGridProps) {
   if (loading) {
     return (
       <div className="grid grid-cols-2 gap-4 p-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
@@ -40,24 +34,23 @@ export function GameGrid({
       <div className="flex min-h-[50vh] flex-col items-center justify-center px-6 text-center">
         <div className="max-w-md rounded-2xl border border-white/10 bg-[#12161e]/75 p-8 backdrop-blur-md">
           <h2 className="text-base font-semibold text-white">
-            No hay juegos para mostrar
+            {syncing
+              ? "Sincronizando tu biblioteca de Steam..."
+              : "No hay juegos para mostrar"}
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-            Sincroniza tu biblioteca de Steam para importar tus juegos, horas
-            totales y portadas oficiales automáticamente.
+            {syncing
+              ? "Estamos importando tus juegos, horas totales y portadas oficiales automáticamente."
+              : "No se encontraron juegos con los filtros actuales."}
           </p>
-          <button
-            type="button"
-            onClick={onSyncSteam}
-            disabled={syncing}
-            className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[#66C0F4]/35 bg-[#66C0F4]/15 px-4 py-2 text-xs font-medium text-[#b9e2fb] transition hover:bg-[#66C0F4]/25 disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            {syncing ? "Sincronizando..." : "Sincronizar Steam"}
-          </button>
+          {syncing ? (
+            <div className="mt-4 flex justify-center">
+              <RefreshCw
+                className="h-5 w-5 animate-spin text-[#66C0F4]"
+                aria-hidden="true"
+              />
+            </div>
+          ) : null}
         </div>
       </div>
     );

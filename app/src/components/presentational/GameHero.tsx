@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Calendar,
-  Check,
   Clock,
   Gamepad2,
   RefreshCw,
@@ -40,8 +39,6 @@ export interface GameHeroProps {
   savingMeta: boolean;
   feedbackMessage: string | null;
   onStatusChange: (status: string) => void;
-  onHoursSave: (hours: number) => void;
-  onSyncDetails: () => void;
 }
 
 function formatLastPlayed(isoDate: string | null): string | null {
@@ -55,22 +52,15 @@ function formatLastPlayed(isoDate: string | null): string | null {
   });
 }
 
-// Pure presentational atmospheric hero header inspired by Steam / GOG Galaxy game pages.
+// Pure presentational atmospheric hero header with read-only hours and auto-sync status.
 export function GameHero({
   game,
   syncingDetails,
   savingMeta,
   feedbackMessage,
   onStatusChange,
-  onHoursSave,
-  onSyncDetails,
 }: GameHeroProps) {
-  const [hoursInput, setHoursInput] = useState(String(game.hoursPlayed));
   const [coverError, setCoverError] = useState(false);
-
-  useEffect(() => {
-    setHoursInput(String(game.hoursPlayed));
-  }, [game.hoursPlayed]);
 
   useEffect(() => {
     setCoverError(false);
@@ -83,13 +73,6 @@ export function GameHero({
     game.achievementsUnlocked,
     game.achievementsTotal,
   );
-
-  const handleHoursSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    const numeric = Number(hoursInput);
-    if (!Number.isFinite(numeric) || numeric < 0) return;
-    onHoursSave(Math.round(numeric * 10) / 10);
-  };
 
   return (
     <section className="relative overflow-hidden border-b border-white/[0.06]">
@@ -157,13 +140,22 @@ export function GameHero({
                   Última vez: {lastPlayedLabel}
                 </span>
               ) : null}
+              {syncingDetails ? (
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#66C0F4]/30 bg-[#66C0F4]/12 px-2 py-0.5 text-[11px] font-medium text-[#b9e2fb] backdrop-blur-md">
+                  <RefreshCw
+                    className="h-3 w-3 animate-spin"
+                    aria-hidden="true"
+                  />
+                  Sincronizando con Steam...
+                </span>
+              ) : null}
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {game.title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-t-white/10 border-white/[0.08] bg-[#12161e]/70 p-4 backdrop-blur-xl">
+            <div className="flex flex-wrap items-center gap-6 rounded-xl border border-t-white/10 border-white/[0.08] bg-[#12161e]/70 p-4 backdrop-blur-xl">
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="game-status-select"
@@ -186,37 +178,18 @@ export function GameHero({
                 </select>
               </div>
 
-              <form onSubmit={handleHoursSubmit} className="flex flex-col gap-1">
-                <label
-                  htmlFor="game-hours-input"
-                  className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500"
-                >
+              <div className="flex flex-col gap-1">
+                <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                   <Clock className="h-3 w-3" aria-hidden="true" />
-                  Horas totales ({formatHours(game.hoursPlayed)})
-                </label>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    id="game-hours-input"
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={hoursInput}
-                    onChange={(event) => setHoursInput(event.target.value)}
-                    className="w-24 rounded-lg border border-white/10 bg-[#181d28] px-2.5 py-1.5 font-mono text-xs text-white outline-none focus:border-[#66C0F4]/50"
-                  />
-                  <button
-                    type="submit"
-                    disabled={savingMeta}
-                    aria-label="Guardar horas"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-zinc-200 transition hover:bg-white/[0.12] disabled:opacity-60"
-                  >
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              </form>
+                  Horas totales
+                </span>
+                <span className="font-mono text-sm font-semibold text-white">
+                  {formatHours(game.hoursPlayed)}
+                </span>
+              </div>
 
               {hasAchievements ? (
-                <div className="flex flex-col gap-1 px-2">
+                <div className="flex flex-col gap-1">
                   <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                     <Trophy
                       className={cn(
@@ -233,28 +206,6 @@ export function GameHero({
                       ({percent}%)
                     </span>
                   </span>
-                </div>
-              ) : null}
-
-              {game.steamAppId ? (
-                <div className="sm:ml-auto">
-                  <button
-                    type="button"
-                    onClick={onSyncDetails}
-                    disabled={syncingDetails}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#66C0F4]/35 bg-[#66C0F4]/15 px-3.5 py-2 text-xs font-medium text-[#b9e2fb] transition hover:bg-[#66C0F4]/25 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    <RefreshCw
-                      className={cn(
-                        "h-3.5 w-3.5",
-                        syncingDetails && "animate-spin",
-                      )}
-                      aria-hidden="true"
-                    />
-                    {syncingDetails
-                      ? "Sincronizando..."
-                      : "Sincronizar logros y media"}
-                  </button>
                 </div>
               ) : null}
             </div>

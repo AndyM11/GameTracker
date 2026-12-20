@@ -30,10 +30,7 @@ const sampleAchievements: AchievementViewItem[] = [
 describe("AchievementsSection", () => {
   it("returns null when game has no achievements", () => {
     const { container } = render(
-      <AchievementsSection
-        achievements={[]}
-        onToggleAchievement={jest.fn()}
-      />,
+      <AchievementsSection achievements={[]} onToggleAchievement={jest.fn()} />,
     );
 
     expect(container.firstChild).toBeNull();
@@ -56,8 +53,8 @@ describe("AchievementsSection", () => {
     expect(unlockedImg).toHaveAttribute("src", "https://cdn/escape-color.jpg");
     expect(lockedImg).toHaveAttribute("src", "https://cdn/end-gray.jpg");
 
-    const unlockedCard = unlockedImg.closest("button")!;
-    const lockedCard = lockedImg.closest("button")!;
+    const unlockedCard = unlockedImg.closest("[data-achievement-card]")!;
+    const lockedCard = lockedImg.closest("[data-achievement-card]")!;
     expect(unlockedCard).toHaveAttribute("data-unlocked", "true");
     expect(lockedCard).toHaveAttribute("data-unlocked", "false");
 
@@ -71,6 +68,18 @@ describe("AchievementsSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pendientes" }));
     expect(screen.queryByText("First Escape")).not.toBeInTheDocument();
     expect(screen.getByText("True Ending")).toBeInTheDocument();
+  });
+
+  it("renders non-interactive cards in readOnly mode", () => {
+    render(<AchievementsSection achievements={sampleAchievements} readOnly />);
+
+    const unlockedImg = screen.getByAltText("First Escape");
+    const card = unlockedImg.closest("[data-achievement-card]")!;
+    expect(card.tagName).toBe("DIV");
+    expect(card).toHaveAttribute("data-unlocked", "true");
+    expect(
+      screen.queryByRole("button", { name: /First Escape/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("falls back to the Award icon when an achievement image fails to load", () => {

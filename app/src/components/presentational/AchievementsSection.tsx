@@ -18,7 +18,8 @@ export interface AchievementViewItem {
 
 export interface AchievementsSectionProps {
   achievements: AchievementViewItem[];
-  onToggleAchievement: (achievementId: string, unlocked: boolean) => void;
+  readOnly?: boolean;
+  onToggleAchievement?: (achievementId: string, unlocked: boolean) => void;
   togglingId?: string | null;
 }
 
@@ -38,6 +39,7 @@ function formatUnlockDate(isoDate: string | null): string | null {
 // Pure presentational Steam-style achievements view (unlocked in color, locked in grayscale).
 export function AchievementsSection({
   achievements,
+  readOnly = false,
   onToggleAchievement,
   togglingId = null,
 }: AchievementsSectionProps) {
@@ -129,26 +131,22 @@ export function AchievementsSection({
             ? formatUnlockDate(achievement.unlockedAt)
             : null;
           const isToggling = togglingId === achievement.id;
-
           const showIcon = Boolean(iconSrc) && !failedIconIds[achievement.id];
 
-          return (
-            <button
-              key={achievement.id}
-              type="button"
-              data-unlocked={achievement.unlocked ? "true" : "false"}
-              disabled={isToggling}
-              onClick={() =>
-                onToggleAchievement(achievement.id, !achievement.unlocked)
-              }
-              className={cn(
-                "flex items-center gap-3 rounded-xl border p-3 text-left transition",
-                achievement.unlocked
-                  ? "border-white/15 bg-white/[0.06] hover:border-white/25 hover:bg-white/[0.09]"
-                  : "border-white/[0.05] bg-black/25 opacity-60 hover:opacity-85",
-                isToggling && "cursor-wait opacity-50",
-              )}
-            >
+          const cardClasses = cn(
+            "flex items-center gap-3 rounded-xl border p-3 text-left transition",
+            achievement.unlocked
+              ? "border-white/15 bg-white/[0.06]"
+              : "border-white/[0.05] bg-black/25 opacity-60",
+            !readOnly &&
+              (achievement.unlocked
+                ? "hover:border-white/25 hover:bg-white/[0.09]"
+                : "hover:opacity-85"),
+            isToggling && "cursor-wait opacity-50",
+          );
+
+          const cardContent = (
+            <>
               <div
                 className={cn(
                   "flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-[#0d1016]",
@@ -214,6 +212,35 @@ export function AchievementsSection({
                   </p>
                 ) : null}
               </div>
+            </>
+          );
+
+          if (readOnly) {
+            return (
+              <div
+                key={achievement.id}
+                data-achievement-card="true"
+                data-unlocked={achievement.unlocked ? "true" : "false"}
+                className={cardClasses}
+              >
+                {cardContent}
+              </div>
+            );
+          }
+
+          return (
+            <button
+              key={achievement.id}
+              type="button"
+              data-achievement-card="true"
+              data-unlocked={achievement.unlocked ? "true" : "false"}
+              disabled={isToggling}
+              onClick={() =>
+                onToggleAchievement?.(achievement.id, !achievement.unlocked)
+              }
+              className={cardClasses}
+            >
+              {cardContent}
             </button>
           );
         })}

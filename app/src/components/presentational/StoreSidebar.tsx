@@ -10,10 +10,9 @@ export interface StoreSidebarProps {
   syncing: boolean;
   syncMessage: string | null;
   onSelectStore: (store: string) => void;
-  onSyncSteam: () => void;
 }
 
-// Pure presentational sidebar displaying PC store filters and Steam sync controls.
+// Pure presentational sidebar displaying PC store filters and auto-sync status.
 export function StoreSidebar({
   selectedStore,
   storeCounts,
@@ -21,7 +20,6 @@ export function StoreSidebar({
   syncing,
   syncMessage,
   onSelectStore,
-  onSyncSteam,
 }: StoreSidebarProps) {
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-white/[0.06] bg-[#10141c]/75 p-4 backdrop-blur-xl lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r">
@@ -94,25 +92,23 @@ export function StoreSidebar({
         })}
       </nav>
 
-      <div className="mt-6 border-t border-white/[0.06] pt-4">
-        <button
-          type="button"
-          onClick={onSyncSteam}
-          disabled={syncing}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#66C0F4]/35 bg-[#66C0F4]/15 px-3 py-2.5 text-xs font-medium text-[#b9e2fb] transition hover:bg-[#66C0F4]/25 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <RefreshCw
-            className={cn("h-3.5 w-3.5", syncing && "animate-spin")}
-            aria-hidden="true"
-          />
-          {syncing ? "Sincronizando..." : "Sincronizar Steam"}
-        </button>
-        {syncMessage ? (
-          <p className="mt-2 text-center text-[11px] text-zinc-400">
-            {syncMessage}
-          </p>
-        ) : null}
-      </div>
+      {syncing || syncMessage ? (
+        <div className="mt-6 border-t border-white/[0.06] pt-4">
+          <div className="flex items-center justify-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px] text-zinc-300">
+            {syncing ? (
+              <>
+                <RefreshCw
+                  className="h-3.5 w-3.5 animate-spin text-[#66C0F4]"
+                  aria-hidden="true"
+                />
+                <span>Sincronizando Steam...</span>
+              </>
+            ) : (
+              <span className="text-center text-zinc-400">{syncMessage}</span>
+            )}
+          </div>
+        </div>
+      ) : null}
     </aside>
   );
 }
