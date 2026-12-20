@@ -71,22 +71,23 @@ export function GameHero({
   );
 
   return (
-    <section className="relative overflow-hidden border-b border-white/[0.06]">
-      {/* Atmospheric blurred banner background */}
+    <section className="relative flex min-h-[340px] flex-col justify-between overflow-hidden sm:min-h-[400px]">
+      {/* Crisp Steam / GOG Galaxy hero banner seamlessly fading into the page background */}
       {game.bannerUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={game.bannerUrl}
           alt=""
+          data-hero-banner="true"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-35 blur-sm"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70"
         />
       ) : null}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(to top, var(--game-bg, #0b0d12) 0%, color-mix(in srgb, var(--game-bg, #0b0d12) 78%, transparent) 55%, color-mix(in srgb, var(--game-bg, #0b0d12) 45%, transparent) 100%)",
+            "linear-gradient(to top, var(--game-bg, #0b0d12) 0%, color-mix(in srgb, var(--game-bg, #0b0d12) 86%, transparent) 22%, color-mix(in srgb, var(--game-bg, #0b0d12) 32%, transparent) 58%, color-mix(in srgb, var(--game-bg, #0b0d12) 48%, transparent) 100%)",
         }}
         aria-hidden="true"
       />
@@ -94,12 +95,12 @@ export function GameHero({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(to right, color-mix(in srgb, var(--game-bg, #0b0d12) 88%, transparent) 0%, transparent 55%, color-mix(in srgb, var(--game-bg, #0b0d12) 65%, transparent) 100%)",
+            "linear-gradient(to right, color-mix(in srgb, var(--game-bg, #0b0d12) 72%, transparent) 0%, transparent 45%, color-mix(in srgb, var(--game-bg, #0b0d12) 45%, transparent) 100%)",
         }}
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto max-w-6xl px-6 pb-10 pt-6">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-6 pb-8 pt-6">
         <Link
           href="/"
           className="mb-6 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#12161e]/70 px-3 py-1.5 text-xs font-medium text-zinc-300 backdrop-blur-md transition hover:border-white/20 hover:text-white"

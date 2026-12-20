@@ -36,5 +36,10 @@ describe("GameHero", () => {
     expect(
       screen.queryByRole("button", { name: /Sincronizar/i }),
     ).not.toBeInTheDocument();
+
+    const banner = document.querySelector("[data-hero-banner]");
+    expect(banner).toBeInTheDocument();
+    expect(banner).not.toHaveClass("blur-sm");
+    expect(banner?.closest("section")).not.toHaveClass("border-b");
   });
 });
