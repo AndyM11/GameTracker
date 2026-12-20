@@ -83,6 +83,23 @@ describe("games-service", () => {
         ],
       });
     });
+
+    it("includes PERFECT games when filtering by COMPLETED status", async () => {
+      const db = createMockDb();
+      db.game.findMany.mockResolvedValue([]);
+      db.game.groupBy.mockResolvedValue([]);
+
+      await listGames(db, { status: "COMPLETED" });
+
+      expect(db.game.findMany).toHaveBeenCalledWith({
+        where: { status: { in: ["COMPLETED", "PERFECT"] } },
+        orderBy: [
+          { lastPlayedAt: "desc" },
+          { hoursPlayed: "desc" },
+          { title: "asc" },
+        ],
+      });
+    });
   });
 
   describe("getGameById", () => {

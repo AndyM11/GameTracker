@@ -55,7 +55,10 @@ export async function listGames(
     where.store = filters.store;
   }
   if (filters.status && filters.status !== "ALL") {
-    where.status = filters.status;
+    where.status =
+      filters.status === "COMPLETED"
+        ? { in: ["COMPLETED", "PERFECT"] }
+        : filters.status;
   }
   if (filters.search && filters.search.trim().length > 0) {
     where.title = { contains: filters.search.trim() };

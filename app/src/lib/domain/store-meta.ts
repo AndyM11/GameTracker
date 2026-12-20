@@ -71,7 +71,7 @@ export const STATUS_META_MAP: Record<GameStatus, StatusMeta> = {
   },
   PERFECT: {
     id: "PERFECT",
-    label: "100%",
+    label: "Completado 100%",
     pillClass: "border-amber-400/40 bg-amber-500/20 text-amber-200",
   },
   PAUSED: {
