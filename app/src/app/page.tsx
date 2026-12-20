@@ -1,5 +1,5 @@
-import { HomeContainer } from "@/components/containers/HomeContainer";
+import { LibraryContainer } from "@/components/containers/LibraryContainer";
 
 export default function HomePage() {
-  return <HomeContainer />;
+  return <LibraryContainer />;
 }
