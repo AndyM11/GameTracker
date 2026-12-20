@@ -1,6 +1,5 @@
 import { Search } from "lucide-react";
-import { GAME_STATUSES } from "@/lib/domain/game";
-import { getStatusMeta } from "@/lib/domain/store-meta";
+import { getStatusMeta, LIBRARY_FILTER_STATUSES } from "@/lib/domain/store-meta";
 import type { GameSortOption } from "@/lib/games-service";
 import { cn } from "@/lib/cn";
 
@@ -76,7 +75,7 @@ export function LibraryToolbar({
           Todos
         </button>
 
-        {GAME_STATUSES.map((statusId) => {
+        {LIBRARY_FILTER_STATUSES.map((statusId) => {
           const meta = getStatusMeta(statusId);
           const active = selectedStatus === statusId;
           return (

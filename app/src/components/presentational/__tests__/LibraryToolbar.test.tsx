@@ -26,8 +26,11 @@ describe("LibraryToolbar", () => {
     });
     expect(onSearchChange).toHaveBeenCalledWith("Portal");
 
-    fireEvent.click(screen.getByRole("button", { name: "Completado 100%" }));
-    expect(onStatusChange).toHaveBeenCalledWith("PERFECT");
+    fireEvent.click(screen.getByRole("button", { name: "Completado" }));
+    expect(onStatusChange).toHaveBeenCalledWith("COMPLETED");
+    expect(
+      screen.queryByRole("button", { name: /100%/i }),
+    ).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Ordenar juegos"), {
       target: { value: "hours" },

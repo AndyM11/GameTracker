@@ -37,4 +37,20 @@ describe("GameCard", () => {
 
     expect(screen.queryByText("0/0")).not.toBeInTheDocument();
   });
+
+  it("displays Completado without 100% label on PERFECT game cards", () => {
+    render(
+      <GameCard
+        game={{
+          ...baseGame,
+          status: "PERFECT",
+          achievementsUnlocked: 42,
+          achievementsTotal: 42,
+        }}
+      />,
+    );
+
+    expect(screen.getByText("Completado")).toBeInTheDocument();
+    expect(screen.queryByText(/100%/i)).not.toBeInTheDocument();
+  });
 });

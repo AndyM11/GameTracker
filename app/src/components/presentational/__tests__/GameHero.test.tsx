@@ -26,7 +26,8 @@ describe("GameHero", () => {
       />,
     );
 
-    expect(screen.getByText("Completado 100%")).toBeInTheDocument();
+    expect(screen.getByText("Completado")).toBeInTheDocument();
+    expect(screen.getByText("(100%)")).toBeInTheDocument();
     expect(screen.getByText("1312.8 h")).toBeInTheDocument();
     expect(screen.getByText("42 / 42")).toBeInTheDocument();
     expect(screen.getByText("Sincronizando con Steam...")).toBeInTheDocument();

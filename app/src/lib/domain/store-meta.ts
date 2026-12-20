@@ -58,6 +58,14 @@ export interface StatusMeta {
   pillClass: string;
 }
 
+export const LIBRARY_FILTER_STATUSES = [
+  "PLAYING",
+  "COMPLETED",
+  "PAUSED",
+  "DROPPED",
+  "BACKLOG",
+] as const;
+
 export const STATUS_META_MAP: Record<GameStatus, StatusMeta> = {
   PLAYING: {
     id: "PLAYING",
@@ -71,7 +79,7 @@ export const STATUS_META_MAP: Record<GameStatus, StatusMeta> = {
   },
   PERFECT: {
     id: "PERFECT",
-    label: "Completado 100%",
+    label: "Completado",
     pillClass: "border-amber-400/40 bg-amber-500/20 text-amber-200",
   },
   PAUSED: {
