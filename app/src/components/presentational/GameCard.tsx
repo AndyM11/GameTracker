@@ -18,13 +18,14 @@ export interface GameCardProps {
   game: LibraryGameSummary;
 }
 
-// Pure presentational 2:3 vertical game cover card inspired by Steam / GOG Galaxy.
+// Pure presentational 2:3 poster card modeled after GOG Galaxy 2.0's clean cover art matrix.
 export function GameCard({ game }: GameCardProps) {
   const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     setImageError(false);
   }, [game.coverUrl]);
+
   const storeMeta = getStoreMeta(game.store);
   const statusMeta = getStatusMeta(game.status);
   const hasAchievements = game.achievementsTotal > 0;
@@ -37,38 +38,49 @@ export function GameCard({ game }: GameCardProps) {
   return (
     <Link
       href={`/games/${game.id}`}
-      className="group relative flex flex-col overflow-hidden rounded-xl border border-t-white/10 border-white/[0.06] bg-[#131722]/70 shadow-lg shadow-black/40 backdrop-blur-md transition duration-200 hover:-translate-y-1 hover:border-white/20 hover:shadow-2xl hover:shadow-black/60"
+      className="group relative block aspect-[2/3] w-full overflow-hidden rounded-md bg-[#11141a] shadow-lg shadow-black/50 ring-1 ring-white/10 transition duration-200 hover:z-10 hover:scale-[1.03] hover:shadow-2xl hover:shadow-black/80 hover:ring-white/30 focus-visible:z-10 focus-visible:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#66C0F4]/70"
     >
-      <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#0e1118]">
-        {showCover ? (
-          // Use a standard img element so any Steam CDN subdomain loads reliably without Next image proxy failures.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={game.coverUrl ?? ""}
-            alt={game.title}
-            loading="lazy"
-            onError={() => setImageError(true)}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-zinc-500">
-            <Gamepad2 className="h-8 w-8 opacity-60" aria-hidden="true" />
-            <span className="line-clamp-2 text-xs font-medium text-zinc-400">
-              {game.title}
-            </span>
-          </div>
-        )}
-
-        {/* Subtle diagonal sheen on hover */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.06] to-transparent opacity-0 transition duration-300 group-hover:opacity-100"
-          aria-hidden="true"
+      {showCover ? (
+        // Use a standard img element so any Steam CDN subdomain loads reliably without Next image proxy failures.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={game.coverUrl ?? ""}
+          alt={game.title}
+          loading="lazy"
+          onError={() => setImageError(true)}
+          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
+      ) : (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-3 text-center text-zinc-500">
+          <Gamepad2 className="h-8 w-8 opacity-60" aria-hidden="true" />
+          <span className="line-clamp-2 text-[11px] font-medium text-zinc-300">
+            {game.title}
+          </span>
+        </div>
+      )}
 
-        <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-1">
+      {/* Subtle bottom progress indicator visible at rest for games with tracked achievements */}
+      {hasAchievements && game.achievementsUnlocked > 0 ? (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-black/50 transition-opacity duration-200 group-hover:opacity-0"
+          aria-hidden="true"
+        >
+          <div
+            className={cn(
+              "h-full",
+              percent === 100 ? "bg-amber-400" : "bg-[#66C0F4]",
+            )}
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      ) : null}
+
+      {/* GOG-style hover/focus overlay revealing badges, title, hours, and achievement progress */}
+      <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/95 via-black/35 to-black/75 p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <div className="flex items-start justify-between gap-1">
           <span
             className={cn(
-              "rounded-md border px-1.5 py-0.5 text-[10px] font-medium backdrop-blur-md",
+              "rounded border px-1.5 py-0.5 text-[10px] font-medium backdrop-blur-md",
               storeMeta.badgeClass,
             )}
           >
@@ -76,7 +88,7 @@ export function GameCard({ game }: GameCardProps) {
           </span>
           <span
             className={cn(
-              "rounded-md border px-1.5 py-0.5 text-[10px] font-medium backdrop-blur-md",
+              "rounded border px-1.5 py-0.5 text-[10px] font-medium backdrop-blur-md",
               statusMeta.pillClass,
             )}
           >
@@ -84,29 +96,22 @@ export function GameCard({ game }: GameCardProps) {
           </span>
         </div>
 
-        <div
-          className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10"
-          aria-hidden="true"
-        />
-      </div>
-
-      <div className="flex flex-1 flex-col justify-between gap-2 p-3">
-        <h2 className="line-clamp-1 text-xs font-semibold text-zinc-100 group-hover:text-white">
-          {game.title}
-        </h2>
-
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-zinc-400">
+          <h2 className="line-clamp-2 text-xs font-semibold leading-tight text-white drop-shadow">
+            {game.title}
+          </h2>
+
+          <div className="flex items-center justify-between text-[11px] text-zinc-200">
             <span className="flex items-center gap-1 font-mono">
-              <Clock className="h-3 w-3 text-zinc-500" aria-hidden="true" />
+              <Clock className="h-3 w-3 text-zinc-400" aria-hidden="true" />
               {formatHours(game.hoursPlayed)}
             </span>
             {hasAchievements ? (
-              <span className="flex items-center gap-1 font-mono text-zinc-300">
+              <span className="flex items-center gap-1 font-mono">
                 <Trophy
                   className={cn(
                     "h-3 w-3",
-                    percent === 100 ? "text-amber-400" : "text-zinc-500",
+                    percent === 100 ? "text-amber-400" : "text-zinc-400",
                   )}
                   aria-hidden="true"
                 />
@@ -116,7 +121,7 @@ export function GameCard({ game }: GameCardProps) {
           </div>
 
           {hasAchievements ? (
-            <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-white/15">
               <div
                 className={cn(
                   "h-full rounded-full transition-all",

@@ -105,10 +105,10 @@ export function LibraryContainer() {
   }, [loadGames]);
 
   return (
-    <div className="relative flex min-h-screen flex-col lg:flex-row">
+    <div className="relative flex min-h-screen flex-col bg-gradient-to-b from-[#1a1d24] via-[#13161c] to-[#0d0f14] lg:flex-row">
       {/* Subtle ambient glow at the top of the library */}
       <div
-        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-[#66C0F4]/[0.07] via-transparent to-transparent"
+        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-white/[0.04] via-transparent to-transparent"
         aria-hidden="true"
       />
 

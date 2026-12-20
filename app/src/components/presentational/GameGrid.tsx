@@ -8,22 +8,16 @@ export interface GameGridProps {
   syncing: boolean;
 }
 
-// Pure presentational grid displaying game cards, loading skeletons, or an empty state.
+// Pure presentational GOG Galaxy-style dense cover art matrix, loading skeletons, or empty state.
 export function GameGrid({ games, loading, syncing }: GameGridProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-2 gap-4 p-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-        {Array.from({ length: 10 }).map((_, index) => (
+      <div className="grid grid-cols-3 gap-4 p-6 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-9">
+        {Array.from({ length: 18 }).map((_, index) => (
           <div
             key={index}
-            className="animate-pulse overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.03]"
-          >
-            <div className="aspect-[2/3] w-full bg-white/[0.05]" />
-            <div className="space-y-2 p-3">
-              <div className="h-3 w-3/4 rounded bg-white/[0.08]" />
-              <div className="h-2.5 w-1/2 rounded bg-white/[0.05]" />
-            </div>
-          </div>
+            className="aspect-[2/3] w-full animate-pulse rounded-md bg-white/[0.05] ring-1 ring-white/[0.06]"
+          />
         ))}
       </div>
     );
@@ -57,7 +51,7 @@ export function GameGrid({ games, loading, syncing }: GameGridProps) {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-4 p-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+    <div className="grid grid-cols-3 gap-4 p-6 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-9">
       {games.map((game) => (
         <GameCard key={game.id} game={game} />
       ))}
