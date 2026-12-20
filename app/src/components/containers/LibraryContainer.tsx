@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StoreSidebar } from "@/components/presentational/StoreSidebar";
 import { LibraryToolbar } from "@/components/presentational/LibraryToolbar";
 import { GameGrid } from "@/components/presentational/GameGrid";
@@ -13,7 +13,7 @@ interface GamesApiResponse {
   totalCount: number;
 }
 
-// Smart container owning library filters, API fetching, and Steam sync workflow.
+// Smart container owning library filters, API fetching, and automatic Steam sync on entry.
 export function LibraryContainer() {
   const [games, setGames] = useState<LibraryGameSummary[]>([]);
   const [storeCounts, setStoreCounts] = useState<Record<string, number>>({});
@@ -26,6 +26,7 @@ export function LibraryContainer() {
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const hasAutoSyncedRef = useRef(false);
 
   const loadGames = useCallback(async () => {
     setLoading(true);
@@ -59,30 +60,48 @@ export function LibraryContainer() {
     void loadGames();
   }, [loadGames]);
 
-  const handleSyncSteam = useCallback(async () => {
-    setSyncing(true);
-    setSyncMessage(null);
-    setError(null);
-    try {
-      const response = await fetch("/api/steam/sync", { method: "POST" });
-      const payload = (await response.json()) as {
-        syncedCount?: number;
-        error?: string;
-      };
-      if (!response.ok) {
-        throw new Error(payload.error || "Error al sincronizar con Steam.");
+  // Run Steam library sync once on mount while showing cached games immediately.
+  useEffect(() => {
+    if (hasAutoSyncedRef.current) return;
+    hasAutoSyncedRef.current = true;
+
+    let cancelled = false;
+    const autoSync = async () => {
+      setSyncing(true);
+      try {
+        const response = await fetch("/api/steam/sync", { method: "POST" });
+        const payload = (await response.json()) as {
+          syncedCount?: number;
+          error?: string;
+        };
+        if (!response.ok) {
+          throw new Error(payload.error || "Error al sincronizar con Steam.");
+        }
+        if (!cancelled) {
+          setSyncMessage(
+            `Steam actualizado · ${payload.syncedCount ?? 0} juegos`,
+          );
+          await loadGames();
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setSyncMessage(
+            err instanceof Error
+              ? err.message
+              : "Error al sincronizar con Steam.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setSyncing(false);
+        }
       }
-      setSyncMessage(
-        `Sincronizados ${payload.syncedCount ?? 0} juegos de Steam`,
-      );
-      await loadGames();
-    } catch (err) {
-      setSyncMessage(
-        err instanceof Error ? err.message : "Error al sincronizar con Steam.",
-      );
-    } finally {
-      setSyncing(false);
-    }
+    };
+
+    void autoSync();
+    return () => {
+      cancelled = true;
+    };
   }, [loadGames]);
 
   return (
@@ -100,7 +119,6 @@ export function LibraryContainer() {
         syncing={syncing}
         syncMessage={syncMessage}
         onSelectStore={setSelectedStore}
-        onSyncSteam={() => void handleSyncSteam()}
       />
 
       <main className="flex min-w-0 flex-1 flex-col">
@@ -120,12 +138,7 @@ export function LibraryContainer() {
           </div>
         ) : null}
 
-        <GameGrid
-          games={games}
-          loading={loading}
-          syncing={syncing}
-          onSyncSteam={() => void handleSyncSteam()}
-        />
+        <GameGrid games={games} loading={loading} syncing={syncing} />
       </main>
     </div>
   );

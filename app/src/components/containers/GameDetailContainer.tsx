@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { GameHero, type GameHeroData } from "@/components/presentational/GameHero";
 import { MediaGallery } from "@/components/presentational/MediaGallery";
@@ -20,7 +20,7 @@ export interface GameDetailContainerProps {
   gameId: string;
 }
 
-// Smart container managing game detail fetch, metadata edits, Steam details sync, and achievement toggles.
+// Smart container managing game detail fetch, status edits, and automatic Steam details sync on entry.
 export function GameDetailContainer({ gameId }: GameDetailContainerProps) {
   const [game, setGame] = useState<GameDetailPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -29,36 +29,87 @@ export function GameDetailContainer({ gameId }: GameDetailContainerProps) {
   const [syncingDetails, setSyncingDetails] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const autoSyncedGameIdRef = useRef<string | null>(null);
 
-  const loadGame = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await fetch(`/api/games/${gameId}`);
-      if (!response.ok) {
-        throw new Error(
-          response.status === 404
-            ? "Juego no encontrado."
-            : "No se pudo cargar el juego.",
-        );
-      }
-      const data = (await response.json()) as GameDetailPayload;
-      setGame(data);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error cargando el juego.",
+  const fetchGameData = useCallback(async () => {
+    const response = await fetch(`/api/games/${gameId}`);
+    if (!response.ok) {
+      throw new Error(
+        response.status === 404
+          ? "Juego no encontrado."
+          : "No se pudo cargar el juego.",
       );
-    } finally {
-      setLoading(false);
     }
+    return (await response.json()) as GameDetailPayload;
   }, [gameId]);
 
   useEffect(() => {
-    void loadGame();
-  }, [loadGame]);
+    let cancelled = false;
 
-  const handlePatchGame = useCallback(
-    async (patch: { status?: string; hoursPlayed?: number }) => {
+    const loadAndAutoSync = async () => {
+      setLoading(true);
+      setError(null);
+      setFeedbackMessage(null);
+      try {
+        const initialGame = await fetchGameData();
+        if (cancelled) return;
+        setGame(initialGame);
+        setLoading(false);
+
+        if (
+          initialGame.steamAppId &&
+          autoSyncedGameIdRef.current !== initialGame.id
+        ) {
+          autoSyncedGameIdRef.current = initialGame.id;
+          setSyncingDetails(true);
+          try {
+            const syncRes = await fetch("/api/steam/sync", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ gameId: initialGame.id }),
+            });
+            if (!syncRes.ok) {
+              const payload = (await syncRes.json()) as { error?: string };
+              throw new Error(
+                payload.error || "No se pudo sincronizar con Steam.",
+              );
+            }
+            const refreshedGame = await fetchGameData();
+            if (!cancelled) {
+              setGame(refreshedGame);
+            }
+          } catch (syncErr) {
+            if (!cancelled) {
+              setFeedbackMessage(
+                syncErr instanceof Error
+                  ? syncErr.message
+                  : "Error al sincronizar con Steam.",
+              );
+            }
+          } finally {
+            if (!cancelled) {
+              setSyncingDetails(false);
+            }
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Error cargando el juego.",
+          );
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadAndAutoSync();
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchGameData]);
+
+  const handleStatusChange = useCallback(
+    async (status: string) => {
       if (!game) return;
       setSavingMeta(true);
       setFeedbackMessage(null);
@@ -66,14 +117,14 @@ export function GameDetailContainer({ gameId }: GameDetailContainerProps) {
         const response = await fetch(`/api/games/${game.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(patch),
+          body: JSON.stringify({ status }),
         });
         if (!response.ok) {
           throw new Error("No se pudieron guardar los cambios.");
         }
         const updated = (await response.json()) as Partial<GameHeroData>;
         setGame((prev) => (prev ? { ...prev, ...updated } : prev));
-        setFeedbackMessage("Cambios guardados.");
+        setFeedbackMessage("Estado guardado.");
       } catch (err) {
         setFeedbackMessage(
           err instanceof Error ? err.message : "Error guardando cambios.",
@@ -84,38 +135,6 @@ export function GameDetailContainer({ gameId }: GameDetailContainerProps) {
     },
     [game],
   );
-
-  const handleSyncDetails = useCallback(async () => {
-    if (!game) return;
-    setSyncingDetails(true);
-    setFeedbackMessage(null);
-    try {
-      const response = await fetch("/api/steam/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gameId: game.id }),
-      });
-      const payload = (await response.json()) as {
-        achievementsTotal?: number;
-        screenshotsCount?: number;
-        videosCount?: number;
-        error?: string;
-      };
-      if (!response.ok) {
-        throw new Error(payload.error || "No se pudo sincronizar con Steam.");
-      }
-      setFeedbackMessage(
-        `Actualizado: ${payload.achievementsTotal ?? 0} logros, ${payload.screenshotsCount ?? 0} capturas, ${payload.videosCount ?? 0} videos.`,
-      );
-      await loadGame();
-    } catch (err) {
-      setFeedbackMessage(
-        err instanceof Error ? err.message : "Error al sincronizar.",
-      );
-    } finally {
-      setSyncingDetails(false);
-    }
-  }, [game, loadGame]);
 
   const handleToggleAchievement = useCallback(
     async (achievementId: string, unlocked: boolean) => {
@@ -190,9 +209,7 @@ export function GameDetailContainer({ gameId }: GameDetailContainerProps) {
         syncingDetails={syncingDetails}
         savingMeta={savingMeta}
         feedbackMessage={feedbackMessage}
-        onStatusChange={(status) => void handlePatchGame({ status })}
-        onHoursSave={(hoursPlayed) => void handlePatchGame({ hoursPlayed })}
-        onSyncDetails={() => void handleSyncDetails()}
+        onStatusChange={(status) => void handleStatusChange(status)}
       />
 
       <div className="mx-auto mt-8 max-w-6xl space-y-6 px-6">
@@ -204,6 +221,7 @@ export function GameDetailContainer({ gameId }: GameDetailContainerProps) {
 
         <AchievementsSection
           achievements={game.achievements}
+          readOnly={Boolean(game.steamAppId)}
           togglingId={togglingId}
           onToggleAchievement={(id, unlocked) =>
             void handleToggleAchievement(id, unlocked)
