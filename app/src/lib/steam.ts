@@ -24,6 +24,30 @@ export interface SteamStoreMedia {
   videos: OfficialVideo[];
 }
 
+export interface SteamResolvedAssets {
+  coverUrl?: string;
+  bannerUrl?: string;
+}
+
+interface SteamStoreBrowseResponse {
+  response?: {
+    store_items?: Array<{
+      appid?: number;
+      assets?: {
+        asset_url_format?: string;
+        library_capsule_2x?: string;
+        library_capsule?: string;
+        header_2x?: string;
+        header?: string;
+        library_hero_2x?: string;
+        library_hero?: string;
+        raw_page_background?: string;
+        page_background?: string;
+      };
+    }>;
+  };
+}
+
 interface SteamOwnedGamesResponse {
   response?: {
     games?: Array<{
@@ -81,6 +105,69 @@ interface SteamAppDetailsResponse {
 
 const STEAM_API_BASE = "https://api.steampowered.com";
 const STEAM_STORE_BASE = "https://store.steampowered.com/api";
+const STEAM_ASSETS_CDN_BASE = "https://shared.fastly.steamstatic.com/store_item_assets";
+const STORE_BROWSE_BATCH_SIZE = 50;
+
+function buildAssetUrl(format: string, filename: string): string {
+  return `${STEAM_ASSETS_CDN_BASE}/${format.replace("${FILENAME}", filename)}`;
+}
+
+// Resolve hashed Steam library asset URLs in batches for newer games that no longer use legacy paths.
+export async function getSteamStoreAssets(
+  appIds: number[],
+  fetchImpl: typeof fetch = fetch,
+): Promise<Map<number, SteamResolvedAssets>> {
+  const result = new Map<number, SteamResolvedAssets>();
+  const uniqueIds = Array.from(new Set(appIds.filter((id) => Number.isInteger(id) && id > 0)));
+
+  for (let i = 0; i < uniqueIds.length; i += STORE_BROWSE_BATCH_SIZE) {
+    const batch = uniqueIds.slice(i, i + STORE_BROWSE_BATCH_SIZE);
+    const inputJson = JSON.stringify({
+      ids: batch.map((appid) => ({ appid })),
+      context: { language: "english", country_code: "US" },
+      data_request: { include_assets: true },
+    });
+    const url = `${STEAM_API_BASE}/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(inputJson)}`;
+
+    try {
+      const response = await fetchImpl(url);
+      if (!response.ok) {
+        continue;
+      }
+      const payload = (await response.json()) as SteamStoreBrowseResponse;
+      for (const item of payload.response?.store_items ?? []) {
+        const assets = item.assets;
+        if (!item.appid || !assets?.asset_url_format) {
+          continue;
+        }
+        const coverFile =
+          assets.library_capsule_2x ||
+          assets.library_capsule ||
+          assets.header_2x ||
+          assets.header;
+        const bannerFile =
+          assets.library_hero_2x ||
+          assets.library_hero ||
+          assets.raw_page_background ||
+          assets.page_background;
+
+        result.set(item.appid, {
+          coverUrl: coverFile
+            ? buildAssetUrl(assets.asset_url_format, coverFile)
+            : undefined,
+          bannerUrl: bannerFile
+            ? buildAssetUrl(assets.asset_url_format, bannerFile)
+            : undefined,
+        });
+      }
+    } catch {
+      // Keep sync resilient by falling back to legacy CDN URLs on batch failure.
+      continue;
+    }
+  }
+
+  return result;
+}
 
 // Build vertical 600x900 library cover URL hosted by Steam CDN.
 export function getSteamCoverUrl(appId: number): string {
@@ -111,18 +198,28 @@ export async function getSteamOwnedGames(
 
   const data = (await response.json()) as SteamOwnedGamesResponse;
   const games = data.response?.games ?? [];
+  const resolvedAssets =
+    games.length > 0
+      ? await getSteamStoreAssets(
+          games.map((game) => game.appid),
+          fetchImpl,
+        )
+      : new Map<number, SteamResolvedAssets>();
 
-  return games.map((game) => ({
-    steamAppId: game.appid,
-    title: game.name?.trim() || `Steam App ${game.appid}`,
-    hoursPlayed: minutesToHours(game.playtime_forever ?? 0),
-    lastPlayedAt:
-      game.rtime_last_played && game.rtime_last_played > 0
-        ? new Date(game.rtime_last_played * 1000)
-        : null,
-    coverUrl: getSteamCoverUrl(game.appid),
-    bannerUrl: getSteamBannerUrl(game.appid),
-  }));
+  return games.map((game) => {
+    const assets = resolvedAssets.get(game.appid);
+    return {
+      steamAppId: game.appid,
+      title: game.name?.trim() || `Steam App ${game.appid}`,
+      hoursPlayed: minutesToHours(game.playtime_forever ?? 0),
+      lastPlayedAt:
+        game.rtime_last_played && game.rtime_last_played > 0
+          ? new Date(game.rtime_last_played * 1000)
+          : null,
+      coverUrl: assets?.coverUrl ?? getSteamCoverUrl(game.appid),
+      bannerUrl: assets?.bannerUrl ?? getSteamBannerUrl(game.appid),
+    };
+  });
 }
 
 // Fetch achievement catalog (color + gray icons) merged with the player's unlock status.
