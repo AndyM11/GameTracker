@@ -45,9 +45,36 @@ const mockGameDetail = {
   ],
 };
 
-test("renders library, filters by Steam store, opens game detail, lightbox, and achievements", async ({
+test("auto-syncs library, filters by Steam, shows read-only hours and achievements, and opens lightbox", async ({
   page,
 }) => {
+  await page.route("**/api/steam/sync", async (route) => {
+    const body = route.request().postDataJSON() as { gameId?: string } | null;
+    if (body?.gameId) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          gameId: body.gameId,
+          achievementsTotal: 2,
+          achievementsUnlocked: 1,
+          screenshotsCount: 1,
+          videosCount: 0,
+        }),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        syncedCount: 1,
+        createdCount: 0,
+        updatedCount: 1,
+      }),
+    });
+  });
+
   await page.route("**/api/games?**", async (route) => {
     await route.fulfill({
       status: 200,
@@ -74,30 +101,33 @@ test("renders library, filters by Steam store, opens game detail, lightbox, and 
   await expect(page.getByRole("heading", { name: "Hades" })).toBeVisible();
   await expect(page.getByText("24.5 h")).toBeVisible();
   await expect(page.getByText("1/2")).toBeVisible();
+  await expect(
+    page.getByText("Steam actualizado · 1 juegos"),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: /^Steam/i }).click();
   await page.getByRole("link", { name: /Hades/i }).click();
 
   await expect(page).toHaveURL(/\/games\/game-hades$/);
   await expect(page.getByRole("heading", { name: "Hades" })).toBeVisible();
+  await expect(page.getByText("24.5 h")).toBeVisible();
+  await expect(page.locator('input[type="number"]')).toHaveCount(0);
   await expect(page.getByText("1 / 2 — 50%")).toBeVisible();
 
-  // Verify Steam-style unlocked vs locked achievement state attributes.
-  await expect(
-    page.getByRole("button", { name: /First Escape/i }),
-  ).toHaveAttribute("data-unlocked", "true");
-  await expect(
-    page.getByRole("button", { name: /True Ending/i }),
-  ).toHaveAttribute("data-unlocked", "false");
+  // Verify read-only Steam achievement cards with unlocked vs locked states.
+  const unlockedCard = page
+    .locator("[data-achievement-card]")
+    .filter({ hasText: "First Escape" });
+  const lockedCard = page
+    .locator("[data-achievement-card]")
+    .filter({ hasText: "True Ending" });
+  await expect(unlockedCard).toHaveAttribute("data-unlocked", "true");
+  await expect(lockedCard).toHaveAttribute("data-unlocked", "false");
 
   // Verify achievement filtering tabs.
   await page.getByRole("button", { name: "Pendientes" }).click();
-  await expect(
-    page.getByRole("button", { name: /First Escape/i }),
-  ).toBeHidden();
-  await expect(
-    page.getByRole("button", { name: /True Ending/i }),
-  ).toBeVisible();
+  await expect(unlockedCard).toBeHidden();
+  await expect(lockedCard).toBeVisible();
 
   // Verify official media lightbox opens and closes.
   await page.getByRole("button", { name: "Ver captura 1 de Hades" }).click();
